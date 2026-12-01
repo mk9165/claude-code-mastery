@@ -39,9 +39,14 @@ export function DeleteDialog() {
       tabIndex={-1}
       role="group"
       aria-label="파일 목록"
-      className="max-w-sm outline-none"
+      className="max-w-sm rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      <p role="status" className="text-sm text-muted-foreground">
+      {/* 다이얼로그는 aria-live가 없는 바깥 요소를 숨기므로 명시해야 변경을 알립니다. */}
+      <p
+        role="status"
+        aria-live="polite"
+        className="text-sm text-muted-foreground"
+      >
         {files.length > 0 ? `파일 ${files.length}개` : "파일이 없습니다."}
       </p>
       <Dialog open={open} onOpenChange={setOpen}>

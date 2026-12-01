@@ -9,16 +9,18 @@ import { Label } from "@/components/ui/label";
 export function ContactForm() {
   const [submittedName, setSubmittedName] = useState("");
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
+  function handleSubmit(formData: FormData) {
     // 실제 서비스에서는 여기서 서버로 전송하세요.
-    setSubmittedName(String(new FormData(form).get("name")).trim());
-    form.reset();
+    setSubmittedName(String(formData.get("name")).trim());
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid max-w-sm gap-4">
+    // onSubmit과 달리 action은 hydration 전에 제출해도 입력값이 URL에 노출되지 않습니다.
+    <form
+      action={handleSubmit}
+      onInput={() => setSubmittedName("")}
+      className="grid max-w-sm gap-4"
+    >
       <div className="grid gap-2">
         <Label htmlFor="contact-name">이름</Label>
         <Input
