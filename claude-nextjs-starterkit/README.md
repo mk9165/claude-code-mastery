@@ -31,6 +31,7 @@ src/
     ui/               shadcn/ui 컴포넌트
     layout/           헤더, 푸터, 모바일 메뉴
     home/             랜딩 섹션
+    examples/         예제 페이지용 컴포넌트
   config/site.ts      사이트 이름, 설명, URL, 메뉴
   lib/utils.ts        cn()
 ```

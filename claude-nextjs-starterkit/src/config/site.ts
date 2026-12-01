@@ -6,5 +6,6 @@ export const siteConfig = {
   nav: [
     { label: "홈", href: "/" },
     { label: "컴포넌트", href: "/components" },
+    { label: "예제", href: "/examples" },
   ],
 };
