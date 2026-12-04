@@ -51,7 +51,9 @@ export function SignupForm() {
   return (
     <Card className="w-full max-w-sm shadow-sm [--card-spacing:--spacing(6)]">
       <CardHeader className="text-center">
-        <CardTitle className="text-xl font-semibold">회원가입</CardTitle>
+        <CardTitle className="text-xl font-semibold tracking-tight">
+          <h1>회원가입</h1>
+        </CardTitle>
         <CardDescription className="break-keep">
           정보를 입력해 새 계정을 만드세요.
         </CardDescription>

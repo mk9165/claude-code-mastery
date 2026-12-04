@@ -33,7 +33,9 @@ export function LoginForm() {
   return (
     <Card className="w-full max-w-sm shadow-sm [--card-spacing:--spacing(6)]">
       <CardHeader className="text-center">
-        <CardTitle className="text-xl font-semibold">로그인</CardTitle>
+        <CardTitle className="text-xl font-semibold tracking-tight">
+          <h1>로그인</h1>
+        </CardTitle>
         <CardDescription className="break-keep">
           이메일과 비밀번호를 입력해 계정에 로그인하세요.
         </CardDescription>
