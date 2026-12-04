@@ -32,6 +32,7 @@ src/
     layout/           헤더, 푸터, 모바일 메뉴
     home/             랜딩 섹션
     examples/         예제 페이지용 컴포넌트
+    auth/             로그인, 회원가입 폼
   config/site.ts      사이트 이름, 설명, URL, 메뉴
   lib/utils.ts        cn()
 ```
@@ -41,5 +42,5 @@ src/
 - **사이트 정보와 메뉴**: `src/config/site.ts`. 메뉴 항목은 사이트맵에도 들어가므로 내부 경로만 추가하세요.
 - **배포 URL**: 빌드 전에 `NEXT_PUBLIC_SITE_URL`을 설정하세요. 메타데이터와 사이트맵에 쓰입니다.
 - **색상과 모서리**: `src/app/globals.css`의 `:root`와 `.dark`. `tailwind.config` 파일은 사용하지 않습니다.
-- **컴포넌트 추가**: `npx shadcn@4.23.1 add <이름>`
+- **컴포넌트 추가**: `npx shadcn add <이름>`
 - **shadcn CLI에서 사내 프록시 인증서 오류가 날 때**: `NODE_OPTIONS=--use-system-ca`를 설정하고 다시 실행하세요. (PowerShell: `$env:NODE_OPTIONS="--use-system-ca"`)

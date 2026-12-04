@@ -29,12 +29,13 @@ npm run typecheck  # 타입 검사`,
     title: "폴더 구조",
     body: "페이지는 app, 재사용하는 컴포넌트는 components에 둡니다.",
     code: `src/
-  app/             페이지, 레이아웃, 에러/로딩/404
+  app/             페이지, 레이아웃, 에러/로딩/404, sitemap, robots
   components/
     ui/            shadcn/ui 컴포넌트
     layout/        헤더, 푸터, 모바일 메뉴
     home/          랜딩 섹션
-    examples/      예제
+    examples/      예제 페이지용 컴포넌트
+    auth/          로그인, 회원가입 폼
   config/site.ts   사이트 이름, 설명, URL, 메뉴
   lib/utils.ts     cn()`,
   },
@@ -54,7 +55,7 @@ export default function AboutPage() {
     id: "component",
     title: "컴포넌트 추가",
     body: "shadcn CLI가 src/components/ui에 코드를 생성합니다. 사내 프록시 인증서 오류가 나면 NODE_OPTIONS=--use-system-ca를 설정하고 다시 실행하세요.",
-    code: "npx shadcn@4.23.1 add accordion",
+    code: "npx shadcn add accordion",
   },
   {
     id: "theme",
