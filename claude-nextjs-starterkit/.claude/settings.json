@@ -1,12 +1,24 @@
 {
   "hooks": {
-    "PreToolUse": [
+    "Notification": [
       {
-        "matcher": "*",
+        "matcher": "permission_prompt",
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"테스트 훅!\" >> \"$CLAUDE_PROJECT_DIR/.claude/hook-test.txt\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/slack-notify.mjs\" permission",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/slack-notify.mjs\" stop",
+            "timeout": 10
           }
         ]
       }
