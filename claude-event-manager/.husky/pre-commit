@@ -1,0 +1,2 @@
+cd claude-event-manager
+npx lint-staged
