@@ -45,7 +45,7 @@ export function EventListFilters({ tab, status }: EventListFiltersProps) {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "rounded-lg py-2 text-center text-sm font-medium text-muted-foreground",
-                active && "bg-background text-foreground shadow-sm",
+                active && "bg-background text-foreground shadow-xs",
               )}
             >
               {item.label}

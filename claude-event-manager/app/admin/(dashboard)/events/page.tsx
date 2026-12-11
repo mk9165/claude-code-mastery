@@ -91,7 +91,7 @@ async function EventsTable({
 
       <p className="text-sm text-muted-foreground">총 {result.total}개</p>
 
-      <div className="overflow-hidden rounded-xl bg-card shadow-sm">
+      <div className="overflow-hidden rounded-xl bg-card shadow-xs">
         <Table>
           <TableHeader className="bg-muted/60">
             <TableRow>

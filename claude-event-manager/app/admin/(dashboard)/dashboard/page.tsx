@@ -41,7 +41,7 @@ export default function AdminDashboardPage() {
             <Link
               key={href}
               href={href}
-              className="flex items-center gap-3 rounded-xl bg-card p-4 shadow-sm transition-colors hover:bg-accent"
+              className="flex items-center gap-3 rounded-xl bg-card p-4 shadow-xs transition-colors hover:bg-accent"
             >
               <Icon className="size-5 text-primary" aria-hidden />
               <span className="flex-1 font-medium">{label}</span>

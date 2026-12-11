@@ -67,7 +67,7 @@ export function InviteShare({ inviteCode, eventTitle }: InviteShareProps) {
       <h2 id="invite-share" className="font-semibold">
         초대 링크
       </h2>
-      <p className="break-all rounded-xl bg-background px-3 py-2 font-mono text-sm">
+      <p className="rounded-xl bg-background px-3 py-2 font-mono text-sm break-all">
         {inviteUrl || path}
       </p>
       <div className="grid grid-cols-3 gap-2">

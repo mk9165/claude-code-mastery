@@ -10,7 +10,7 @@ export default function AdminLoginPage({
 }: PageProps<"/admin/login">) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-muted px-4">
-      <div className="w-full max-w-sm space-y-6 rounded-xl bg-card p-8 text-card-foreground shadow-sm">
+      <div className="w-full max-w-sm space-y-6 rounded-xl bg-card p-8 text-card-foreground shadow-xs">
         <div className="space-y-2 text-center">
           <ShieldCheck className="mx-auto size-10 text-primary" aria-hidden />
           <h1 className="text-2xl font-bold">Gather 관리자</h1>

@@ -40,7 +40,7 @@ export function EventCover({ src, seed, className }: EventCoverProps) {
       ) : (
         <div
           className={cn(
-            "flex size-full items-center justify-center bg-gradient-to-br",
+            "flex size-full items-center justify-center bg-linear-to-br",
             pickGradient(seed),
           )}
         >

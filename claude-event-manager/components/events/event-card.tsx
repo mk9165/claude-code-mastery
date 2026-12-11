@@ -11,7 +11,7 @@ export function EventCard({ event, href }: EventCardProps) {
   return (
     <Link
       href={href}
-      className="block rounded-2xl bg-card p-4 text-card-foreground shadow-md transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="block rounded-2xl bg-card p-4 text-card-foreground shadow-md transition-shadow hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
     >
       <EventCover src={event.coverImageUrl} seed={event.id} />
       <div className="mt-3 flex items-center gap-2">

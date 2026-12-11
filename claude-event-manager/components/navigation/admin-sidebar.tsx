@@ -29,9 +29,9 @@ export function AdminSidebarLinks({ activeHref }: AdminSidebarLinksProps) {
                   href={href}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex h-12 items-center gap-3 px-4 text-sm text-gray-300 hover:bg-gray-800",
+                    "flex h-12 items-center gap-3 px-4 text-sm text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                     isActive &&
-                      "bg-primary text-primary-foreground hover:bg-primary",
+                      "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
                   )}
                 >
                   <Icon className="size-5" aria-hidden />
@@ -46,7 +46,7 @@ export function AdminSidebarLinks({ activeHref }: AdminSidebarLinksProps) {
       <button
         type="button"
         disabled
-        className="flex h-12 items-center gap-3 px-4 text-sm text-gray-400"
+        className="flex h-12 items-center gap-3 px-4 text-sm text-sidebar-foreground/50"
       >
         <LogOut className="size-5" aria-hidden />
         로그아웃

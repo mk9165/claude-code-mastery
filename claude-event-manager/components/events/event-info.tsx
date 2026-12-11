@@ -22,7 +22,7 @@ export function EventInfo({ event }: EventInfoProps) {
         </li>
       </ul>
       {event.description ? (
-        <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+        <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
           {event.description}
         </p>
       ) : null}

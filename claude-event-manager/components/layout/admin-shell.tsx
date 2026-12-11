@@ -17,7 +17,7 @@ type AdminShellProps = {
 export function AdminShell({ children }: AdminShellProps) {
   return (
     <div className="min-h-dvh lg:flex">
-      <aside className="hidden w-60 shrink-0 bg-gray-900 text-white lg:block">
+      <aside className="hidden w-60 shrink-0 border-r bg-sidebar text-sidebar-foreground lg:block">
         <div className="sticky top-0 h-dvh">
           <Suspense fallback={<AdminSidebarLinks activeHref={null} />}>
             <AdminSidebar />

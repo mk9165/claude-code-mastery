@@ -59,7 +59,7 @@ export default function Home() {
 
       <main className="mx-auto max-w-3xl space-y-12 px-4 pb-16">
         <section className="space-y-5 pt-10 text-center">
-          <h1 className="text-3xl font-bold leading-tight sm:text-4xl">
+          <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
             초대 링크 하나로
             <br />
             모임 준비 끝

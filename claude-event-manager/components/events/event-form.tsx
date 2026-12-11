@@ -115,7 +115,7 @@ export function EventForm({
           <p className="text-sm font-medium">커버 이미지</p>
           <div className="relative">
             <EventCover src={coverPreview} seed={eventId ?? "new"} />
-            <div className="absolute bottom-3 right-3 flex gap-2">
+            <div className="absolute right-3 bottom-3 flex gap-2">
               {coverPreview ? (
                 <Button
                   type="button"
