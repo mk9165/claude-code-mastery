@@ -4,6 +4,7 @@ import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { useLogout } from "@/components/logout-button";
 import { adminNavItems, getActiveNavHref } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -42,16 +43,24 @@ export function AdminSidebarLinks({ activeHref }: AdminSidebarLinksProps) {
           })}
         </ul>
       </nav>
-      {/* 로그아웃 동작은 ROADMAP Task 008에서 연결한다 */}
-      <button
-        type="button"
-        disabled
-        className="flex h-12 items-center gap-3 px-4 text-sm text-sidebar-foreground/50"
-      >
-        <LogOut className="size-5" aria-hidden />
-        로그아웃
-      </button>
+      <AdminLogoutButton />
     </div>
+  );
+}
+
+// 사이드바 하단 로그아웃. 로그아웃 후 관리자 로그인 화면으로 이동한다.
+function AdminLogoutButton() {
+  const { logout, isLoading } = useLogout("/admin/login");
+  return (
+    <button
+      type="button"
+      onClick={logout}
+      disabled={isLoading}
+      className="flex h-12 items-center gap-3 px-4 text-sm text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground disabled:opacity-50"
+    >
+      <LogOut className="size-5" aria-hidden />
+      {isLoading ? "로그아웃 중..." : "로그아웃"}
+    </button>
   );
 }
 
