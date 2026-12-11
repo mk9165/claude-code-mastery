@@ -22,9 +22,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createEvent, updateEvent } from "@/lib/actions/events";
 import { eventFormSchema, type EventFormInput } from "@/lib/schemas/event";
+import { COVER_MIME_TYPES, MAX_COVER_BYTES } from "@/lib/storage/event-cover";
+import {
+  removeUploadedCover,
+  uploadEventCover,
+} from "@/lib/storage/upload-event-cover";
 import type { EventFormProps } from "@/types/components";
-
-const MAX_COVER_BYTES = 5 * 1024 * 1024;
 
 const EMPTY_VALUES: EventFormInput = {
   title: "",
@@ -33,7 +36,7 @@ const EMPTY_VALUES: EventFormInput = {
   eventDate: "",
 };
 
-// 이벤트 생성·수정 폼 (F001, F006, F009). 커버 이미지는 미리보기만, 업로드는 Phase 3.
+// 이벤트 생성·수정 폼 (F001, F006, F009). 새 커버 이미지는 저장할 때 Storage에 먼저 올린다.
 export function EventForm({
   mode,
   eventId,
@@ -45,6 +48,8 @@ export function EventForm({
   const [coverPreview, setCoverPreview] = useState<string | null>(
     defaultCoverUrl,
   );
+  // 새로 고른 파일 (저장 전까지는 미리보기만)
+  const [coverFile, setCoverFile] = useState<File | null>(null);
 
   const form = useForm<EventFormInput>({
     resolver: zodResolver(eventFormSchema),
@@ -62,25 +67,57 @@ export function EventForm({
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("이미지 파일만 올릴 수 있어요");
+    if (!COVER_MIME_TYPES.includes(file.type)) {
+      toast.error("JPG, PNG, WEBP, GIF 이미지만 올릴 수 있어요");
       return;
     }
     if (file.size > MAX_COVER_BYTES) {
       toast.error("이미지는 5MB 이하만 올릴 수 있어요");
       return;
     }
+    setCoverFile(file);
     setCoverPreview(URL.createObjectURL(file));
+  }
+
+  function handleCoverRemove() {
+    setCoverFile(null);
+    setCoverPreview(null);
+  }
+
+  /** 저장할 커버 URL: 새 파일은 업로드, 아니면 기존 URL(제거했으면 null) */
+  async function resolveCoverUrl(): Promise<{
+    url: string | null;
+    uploaded: boolean;
+  }> {
+    if (coverFile) {
+      return { url: await uploadEventCover(coverFile), uploaded: true };
+    }
+    return { url: coverPreview, uploaded: false };
   }
 
   function onSubmit(values: EventFormInput) {
     startTransition(async () => {
+      let cover: { url: string | null; uploaded: boolean };
+      try {
+        cover = await resolveCoverUrl();
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "커버 이미지를 올리지 못했어요",
+        );
+        return;
+      }
+
+      const input = { ...values, coverImageUrl: cover.url };
       const result =
         mode === "edit" && eventId
-          ? await updateEvent(eventId, values)
-          : await createEvent(values);
+          ? await updateEvent(eventId, input)
+          : await createEvent(input);
 
       if (!result.ok) {
+        // 저장에 실패하면 방금 올린 이미지는 쓰지 않으므로 지운다
+        if (cover.uploaded && cover.url) await removeUploadedCover(cover.url);
         Object.entries(result.fieldErrors ?? {}).forEach(([name, messages]) => {
           form.setError(name as keyof EventFormInput, {
             message: messages[0],
@@ -94,6 +131,7 @@ export function EventForm({
         mode === "edit" ? "이벤트를 수정했어요" : "이벤트를 만들었어요",
       );
       router.push(`/events/${result.data.id}`);
+      router.refresh();
     });
   }
 
@@ -122,7 +160,7 @@ export function EventForm({
                   size="icon"
                   variant="secondary"
                   aria-label="커버 이미지 제거"
-                  onClick={() => setCoverPreview(null)}
+                  onClick={handleCoverRemove}
                 >
                   <X />
                 </Button>
@@ -133,7 +171,7 @@ export function EventForm({
                   {coverPreview ? "변경" : "추가"}
                   <input
                     type="file"
-                    accept="image/*"
+                    accept={COVER_MIME_TYPES.join(",")}
                     className="sr-only"
                     onChange={handleCoverChange}
                   />
@@ -142,7 +180,7 @@ export function EventForm({
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            5MB 이하 이미지. 실제 업로드는 저장 기능과 함께 제공될 예정이에요.
+            5MB 이하 JPG·PNG·WEBP·GIF 이미지
           </p>
         </div>
 

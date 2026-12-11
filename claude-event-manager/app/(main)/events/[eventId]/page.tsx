@@ -9,6 +9,7 @@ import { EventInfo } from "@/components/events/event-info";
 import { EventStatusBadge } from "@/components/events/event-status-badge";
 import { InviteShare } from "@/components/events/invite-share";
 import { ParticipantList } from "@/components/events/participant-list";
+import { ParticipantsLive } from "@/components/events/participants-live";
 import { EventDetailSkeleton } from "@/components/skeletons/event-detail-skeleton";
 import { Button } from "@/components/ui/button";
 import { getEventDetail, getViewerRole } from "@/lib/data/events";
@@ -36,8 +37,8 @@ async function EventDetailView({
     getEventDetail(eventId),
     getViewerRole(eventId),
   ]);
-  if (!event) notFound();
 
+  // 참여하지 않은 이벤트는 RLS로 조회되지 않으므로(event=null) 권한 안내를 먼저 보여 준다
   if (role === "guest") {
     return (
       <div className="flex flex-col items-center gap-4 px-6 py-16 text-center">
@@ -55,6 +56,7 @@ async function EventDetailView({
     );
   }
 
+  if (!event) notFound();
   const isHost = role === "host";
 
   return (
@@ -84,6 +86,7 @@ async function EventDetailView({
           명
         </h2>
         <ParticipantList participants={event.participants} canManage={isHost} />
+        <ParticipantsLive eventId={event.id} />
       </section>
 
       {isHost ? (

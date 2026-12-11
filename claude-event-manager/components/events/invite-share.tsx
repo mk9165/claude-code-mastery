@@ -1,9 +1,10 @@
 "use client";
 
-import { Copy, MessageCircle, Share2 } from "lucide-react";
+import { Copy, Share2 } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
+import { KakaoShareButton } from "@/components/events/kakao-share-button";
 import { Button } from "@/components/ui/button";
 
 const subscribe = () => () => {};
@@ -31,7 +32,7 @@ type InviteShareProps = {
   eventTitle: string;
 };
 
-// 초대 링크 공유 (F002, F003, 주최자 전용): 링크 복사, 기기 공유, 카카오톡(Phase 3)
+// 초대 링크 공유 (F002, F003, 주최자 전용): 링크 복사, 기기 공유, 카카오톡
 export function InviteShare({ inviteCode, eventTitle }: InviteShareProps) {
   const origin = useOrigin();
   const canShare = useCanShare();
@@ -85,17 +86,7 @@ export function InviteShare({ inviteCode, eventTitle }: InviteShareProps) {
           <Share2 />
           공유
         </Button>
-        {/* 카카오톡 공유는 Phase 3(ROADMAP Task 009)에서 Kakao SDK로 연결한다 */}
-        <Button
-          size="lg"
-          variant="outline"
-          disabled
-          className="px-2"
-          title="준비 중이에요"
-        >
-          <MessageCircle />
-          카카오톡
-        </Button>
+        <KakaoShareButton path={path} eventTitle={eventTitle} />
       </div>
     </section>
   );

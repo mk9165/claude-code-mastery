@@ -51,3 +51,8 @@ export function toDateTimeLocal(iso: string): string {
 export function toDateKey(date: Date): string {
   return date.toLocaleDateString("sv-SE", { timeZone: TIME_ZONE });
 }
+
+/** datetime-local 입력값(YYYY-MM-DDTHH:mm, 한국 시간) → ISO 문자열 */
+export function fromDateTimeLocal(value: string): string {
+  return new Date(`${value}:00+09:00`).toISOString();
+}

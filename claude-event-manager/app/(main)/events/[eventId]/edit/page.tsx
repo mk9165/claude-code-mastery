@@ -35,8 +35,8 @@ async function EditEventSection({
     getEventDetail(eventId),
     getViewerRole(eventId),
   ]);
-  if (!event) notFound();
 
+  // 주최자가 아니면 RLS로 조회되지 않을 수 있으므로(event=null) 권한 안내를 먼저 보여 준다
   if (role !== "host") {
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border px-6 py-12 text-center">
@@ -53,6 +53,8 @@ async function EditEventSection({
       </div>
     );
   }
+
+  if (!event) notFound();
 
   return (
     <EventForm

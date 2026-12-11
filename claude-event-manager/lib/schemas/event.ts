@@ -25,3 +25,10 @@ export const eventFormSchema = z.object({
 }) satisfies z.ZodType<EventFormValues>;
 
 export type EventFormInput = z.infer<typeof eventFormSchema>;
+
+/** Server Action 입력: 폼 값 + 업로드된 커버 이미지 URL (없으면 null) */
+export const eventSaveSchema = eventFormSchema.extend({
+  coverImageUrl: z.url().nullable(),
+});
+
+export type EventSaveInput = z.infer<typeof eventSaveSchema>;
