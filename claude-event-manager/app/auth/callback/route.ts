@@ -1,8 +1,11 @@
-import { createClient } from "@/lib/supabase/server";
 import { NextResponse, type NextRequest } from "next/server";
 
-// 로그인 성공 후 이동할 경로
-const AFTER_SIGN_IN_PATH = "/protected";
+import {
+  AUTH_NEXT_COOKIE,
+  DEFAULT_AFTER_SIGN_IN_PATH,
+  getSafeNextPath,
+} from "@/lib/auth-redirect";
+import { createClient } from "@/lib/supabase/server";
 
 /**
  * OAuth(Google 등) 로그인 콜백
@@ -30,9 +33,17 @@ export async function GET(request: NextRequest) {
     return redirectToError(origin, error.message);
   }
 
-  return NextResponse.redirect(
-    `${getBaseUrl(request, origin)}${AFTER_SIGN_IN_PATH}`,
+  // 초대 페이지 등에서 시작한 로그인이면 그 페이지로 돌아간다
+  const nextCookie = request.cookies.get(AUTH_NEXT_COOKIE)?.value;
+  const next =
+    getSafeNextPath(nextCookie ? decodeURIComponent(nextCookie) : null) ??
+    DEFAULT_AFTER_SIGN_IN_PATH;
+
+  const response = NextResponse.redirect(
+    `${getBaseUrl(request, origin)}${next}`,
   );
+  response.cookies.delete(AUTH_NEXT_COOKIE);
+  return response;
 }
 
 // 배포 환경에서 로드밸런서 뒤에 있으면 원래 호스트로 돌려보낸다

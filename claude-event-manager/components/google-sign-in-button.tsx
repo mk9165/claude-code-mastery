@@ -1,5 +1,6 @@
 "use client";
 
+import { AUTH_NEXT_COOKIE, getSafeNextPath } from "@/lib/auth-redirect";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -9,7 +10,17 @@ import { useState } from "react";
  * 처음 로그인하면 계정이 자동으로 만들어지고, 가입 트리거가
  * 구글 프로필의 이름·사진을 profiles에 저장한다.
  */
-export function GoogleSignInButton() {
+export function GoogleSignInButton({
+  label = "Google로 계속하기",
+  className,
+  next,
+}: {
+  /** 버튼 문구 */
+  label?: string;
+  className?: string;
+  /** 로그인 후 돌아갈 내부 경로 (예: 초대 페이지) */
+  next?: string;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -17,6 +28,13 @@ export function GoogleSignInButton() {
     const supabase = createClient();
     setIsLoading(true);
     setError(null);
+
+    // redirectTo에 쿼리를 붙이면 Supabase Redirect URLs 허용 목록과 어긋날 수 있어,
+    // 돌아갈 경로는 10분짜리 쿠키에 담고 /auth/callback에서 꺼내 쓴다
+    const safeNext = getSafeNextPath(next);
+    document.cookie = safeNext
+      ? `${AUTH_NEXT_COOKIE}=${encodeURIComponent(safeNext)}; path=/; max-age=600; samesite=lax`
+      : `${AUTH_NEXT_COOKIE}=; path=/; max-age=0`;
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -38,12 +56,12 @@ export function GoogleSignInButton() {
       <Button
         type="button"
         variant="outline"
-        className="w-full"
+        className={className ?? "w-full"}
         onClick={handleGoogleSignIn}
         disabled={isLoading}
       >
         <GoogleIcon />
-        {isLoading ? "Redirecting..." : "Continue with Google"}
+        {isLoading ? "이동 중..." : label}
       </Button>
       {error && <p className="text-sm text-red-500">{error}</p>}
     </div>
@@ -51,13 +69,20 @@ export function GoogleSignInButton() {
 }
 
 // 이메일 폼과 소셜 로그인 버튼 사이 구분선
-export function AuthDivider() {
+export function AuthDivider({
+  labelClassName = "bg-card",
+}: {
+  /** "또는" 글자 뒤 배경. 놓인 곳의 배경색과 맞춘다 */
+  labelClassName?: string;
+}) {
   return (
     <div className="relative text-center text-xs uppercase">
       <div className="absolute inset-0 flex items-center">
         <span className="w-full border-t" />
       </div>
-      <span className="relative bg-card px-2 text-muted-foreground">or</span>
+      <span className={`relative px-2 text-muted-foreground ${labelClassName}`}>
+        또는
+      </span>
     </div>
   );
 }
