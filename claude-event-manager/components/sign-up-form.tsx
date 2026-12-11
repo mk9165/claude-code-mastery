@@ -46,8 +46,8 @@ export function SignUpForm({
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/protected`,
-          // 가입 트리거가 profiles.user_name에 저장하는 메타데이터
-          data: { user_name: userName.trim() },
+          // Google 등 소셜 가입과 같은 `name` 키로 보내면 가입 트리거가 profiles.display_name에 저장
+          data: { name: userName.trim() },
         },
       });
       if (error) throw error;
