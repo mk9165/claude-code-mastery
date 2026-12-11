@@ -103,55 +103,63 @@ Gather는 5-30명 규모의 소규모 이벤트 주최자와 참여자를 위한
   - 통계 분석 페이지 UI 구현 (F015)
   - Recharts 라이브러리 설치 및 더미 차트 구현
 
-### Phase 3: 데이터베이스 설정 및 핵심 기능 구현
+### Phase 3: 데이터베이스 설정 및 핵심 기능 구현 🚧
 
-- **Task 007: 데이터베이스 스키마 및 Supabase 초기 설정**
+> Supabase 무료 플랜 기능만 사용한다 (DB·RLS·RPC, Storage 공개 버킷, Realtime, Auth). 이미지 변환·유출 비밀번호 보호 등 유료 기능은 쓰지 않는다.
+> 마이그레이션: `supabase/migrations/` (create_events_schema, rls_policies_and_rpc, event_covers_storage_and_realtime)
+
+- **Task 007: 데이터베이스 스키마 및 Supabase 초기 설정** ✅
   - UI 검토 후 최종 확정된 요구사항을 반영한 스키마 설계
-  - Supabase 데이터베이스 테이블 생성 (users, events, event_participants)
-  - Row Level Security (RLS) 정책 설정
-  - 인덱스 생성 (invite_code, created_by, event_id, user_id)
-  - Supabase Storage 버킷 생성 (event-covers)
-  - Realtime 구독 설정 준비
-  - UI에서 사용 중인 임시 타입을 실제 DB 스키마 타입으로 교체
+  - Supabase 데이터베이스 테이블 생성 (profiles 확장으로 users 대체, events, event_participants)
+    - 이벤트 상태는 저장하지 않고 event_date로 계산 (F008, 크론 불필요)
+    - 초대 코드는 DB 기본값(generate_invite_code), 주최자 참여 행은 트리거로 자동 생성
+  - Row Level Security (RLS) 정책 설정 (권한 헬퍼는 API에 노출되지 않는 private 스키마)
+  - 인덱스 생성 (invite_code, created_by, event_date, event_id, user_id)
+  - Supabase Storage 버킷 생성 (event-covers, 5MB, 본인 폴더만 쓰기)
+  - Realtime 구독 설정 (event_participants 발행)
+  - UI에서 사용 중인 임시 타입을 실제 DB 스키마 타입으로 교체 (`lib/supabase/database.types.ts`, `lib/data/mappers.ts`)
 
-- **Task 008: 인증 시스템 및 권한 관리**
+- **Task 008: 인증 시스템 및 권한 관리** ✅
   - Google OAuth 로그인 플로우 완성 (F010)
-  - 사용자 프로필 자동 생성 로직 구현
-  - 관리자 권한 체크 미들웨어 구현 (role: admin)
-  - 보호된 라우트 접근 제어 구현
-  - 로그아웃 기능 구현
-  - Playwright MCP를 활용한 인증 플로우 E2E 테스트
+  - 사용자 프로필 자동 생성 로직 구현 (가입 트리거 handle_new_user)
+  - 관리자 권한 체크 구현 (role: admin, `proxy.ts` + `requireAdmin()` 이중 확인)
+  - 보호된 라우트 접근 제어 구현 (로그인 후 원래 페이지로 복귀)
+  - 로그아웃 기능 구현 (관리자 사이드바 포함)
+  - [ ] Playwright MCP를 활용한 인증 플로우 E2E 테스트 → Task 012에서 진행
 
-- **Task 009: 이벤트 CRUD 및 초대 시스템**
+- **Task 009: 이벤트 CRUD 및 초대 시스템** ✅
   - 이벤트 생성 API 구현 (F001)
   - 초대 코드 자동 생성 로직 구현 (F002)
   - 이벤트 수정/삭제 API 구현 (F006)
-  - 커버 이미지 업로드 기능 구현 (F009)
-  - 초대 링크 공유 기능 구현 (카카오톡, 클립보드) (F003)
+  - 커버 이미지 업로드 기능 구현 (F009, 브라우저에서 Storage로 직접 업로드)
+  - 초대 링크 공유 기능 구현 (카카오톡, 클립보드) (F003, 카카오톡은 `NEXT_PUBLIC_KAKAO_JS_KEY` 설정 시 활성화)
   - 이벤트 상태 자동 관리 로직 구현 (F008)
-  - Playwright MCP를 활용한 이벤트 생성/수정/삭제 테스트
+  - [ ] Playwright MCP를 활용한 이벤트 생성/수정/삭제 테스트 → Task 012에서 진행
 
-- **Task 010: 참여자 관리**
-  - 초대 링크 참여 로직 구현 (F004)
-  - 중복 참여 방지 로직 구현
-  - 실시간 참여자 수 카운트 업데이트
+- **Task 010: 참여자 관리** ✅
+  - 초대 링크 참여 로직 구현 (F004, join_event RPC)
+  - 중복 참여 방지 로직 구현 (UNIQUE(event_id, user_id))
+  - 실시간 참여자 수 카운트 업데이트 (Realtime 구독 → 화면 갱신)
   - 내가 참여한/만든 이벤트 목록 조회 구현 (F007)
-  - Playwright MCP를 활용한 실시간 참여자 업데이트 테스트
+  - [ ] Playwright MCP를 활용한 실시간 참여자 업데이트 테스트 → Task 012에서 진행
 
-- **Task 011: 관리자 대시보드 백엔드 구현**
-  - 대시보드 지표 집계 쿼리 구현 (F012)
+- **Task 011: 관리자 대시보드 백엔드 구현** ✅
+  - 대시보드 지표 집계 쿼리 구현 (F012, admin_dashboard_metrics RPC)
   - 이벤트 관리 테이블 검색/필터/삭제 API 구현 (F013)
-  - 사용자 관리 테이블 검색/필터/삭제 API 구현 (F014)
-  - 통계 데이터 집계 및 그래프 데이터 API 구현 (F015)
+  - 사용자 관리 테이블 검색/필터/삭제 API 구현 (F014, admin_delete_user RPC)
+  - 통계 데이터 집계 및 그래프 데이터 API 구현 (F015, admin_daily_stats RPC)
   - 페이지네이션 및 정렬 로직 구현
-  - Playwright MCP를 활용한 관리자 기능 통합 테스트
+  - [ ] Playwright MCP를 활용한 관리자 기능 통합 테스트 → Task 012에서 진행
 
-- **Task 012: 핵심 기능 통합 테스트**
-  - Playwright MCP를 사용한 전체 사용자 플로우 테스트
-  - 주최자 플로우: 이벤트 생성 → 초대 링크 공유 → 참여자 확인
-  - 참여자 플로우: 초대 링크 클릭 → 로그인 → 자동 참여
-  - 관리자 플로우: 로그인 → 지표 확인 → 데이터 관리
-  - 에러 핸들링 및 엣지 케이스 테스트
+- **Task 012: 핵심 기능 통합 테스트** 🚧
+  - [x] 더미 데이터(`lib/mock`) 삭제, typecheck·lint 통과
+  - [x] DB 권한 시뮬레이션 (주최자/참여자/비참여자/비로그인/관리자 역할별 RLS·RPC, 트랜잭션 롤백)
+  - [x] 비로그인 리다이렉트와 초대 미리보기 확인 (curl)
+  - [ ] Playwright MCP를 사용한 전체 사용자 플로우 테스트 (로그인 계정 2개 필요)
+  - [ ] 주최자 플로우: 이벤트 생성 → 초대 링크 공유 → 참여자 확인
+  - [ ] 참여자 플로우: 초대 링크 클릭 → 로그인 → 자동 참여
+  - [ ] 관리자 플로우: 로그인 → 지표 확인 → 데이터 관리
+  - [ ] 에러 핸들링 및 엣지 케이스 테스트
 
 ### Phase 4: 고급 기능 및 최적화
 
@@ -221,10 +229,10 @@ Gather는 5-30명 규모의 소규모 이벤트 주최자와 참여자를 위한
 
 ### 이미 설치됨 ✅
 
-- [x] Next.js 15 (App Router)
-- [x] TypeScript 5.6+
-- [x] React 19
-- [x] Tailwind CSS v4
+- [x] Next.js 16.5 (App Router, cacheComponents, proxy.ts)
+- [x] TypeScript 5.9
+- [x] React 19.3
+- [x] Tailwind CSS v4.3 (설정 파일 없음, @tailwindcss/turbopack 로더)
 - [x] shadcn/ui (new-york 스타일)
 - [x] Lucide React
 - [x] next-themes
@@ -236,6 +244,8 @@ Gather는 5-30명 규모의 소규모 이벤트 주최자와 참여자를 위한
 - [x] React Hook Form 7.x (Task 004에서 설치)
 - [x] Zod (Task 004에서 설치)
 - [x] Recharts 3.x (Task 006에서 설치)
+- [x] Supabase DB 타입 생성 (`lib/supabase/database.types.ts`, Task 007)
+- [x] Kakao JavaScript SDK 2.8.5 (Task 009, 키 설정 시에만 로드)
 
 ## 품질 체크리스트
 
@@ -259,8 +269,8 @@ Gather는 5-30명 규모의 소규모 이벤트 주최자와 참여자를 위한
 
 #### Phase 3 (데이터베이스 설정 및 핵심 기능)
 
-- [ ] 데이터베이스 스키마 생성 및 RLS 설정
-- [ ] 모든 API 엔드포인트 구현 완료
+- [x] 데이터베이스 스키마 생성 및 RLS 설정
+- [x] 모든 API 엔드포인트 구현 완료
 - [ ] 실시간 기능 정상 동작
 - [ ] 인증 및 권한 시스템 동작
 - [ ] Playwright MCP 테스트 모두 통과
@@ -296,9 +306,9 @@ Gather는 5-30명 규모의 소규모 이벤트 주최자와 참여자를 위한
 
 ## 다음 단계
 
-1. **즉시 시작**: Task 001 (프로젝트 구조 및 라우팅 설정)
-2. **구현 시작**: 라우트 파일 및 레이아웃 골격 구축
-3. **UI 우선 개발**: Phase 2에서 더미 데이터로 전체 UI를 완성한 후 데이터베이스 설계 진행
+1. **Task 012 마무리**: 로그인 계정 2개(관리자 Google 계정, 일반 테스트 계정)로 주최자·참여자·관리자 플로우와 실시간 참여자 갱신을 Playwright MCP로 확인
+2. **카카오톡 공유 활성화(선택)**: Kakao Developers 앱의 JavaScript 키를 `NEXT_PUBLIC_KAKAO_JS_KEY`에 설정하고 사이트 도메인 등록
+3. **Phase 4 시작**: Task 013 (사용자 경험 향상)부터 진행
 
 ---
 

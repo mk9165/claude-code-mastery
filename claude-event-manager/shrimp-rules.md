@@ -15,17 +15,17 @@ AI 에이전트 전용 작업 규칙. 일반 개발 지식은 생략하고 이 �
 | Phase | 내용                                           | 데이터 소스 |
 | ----- | ---------------------------------------------- | ----------- |
 | 1     | 애플리케이션 골격: 라우트·레이아웃·타입        | -           |
-| 2     | UI/UX 완성: 모든 화면을 **더미 데이터**로 구현 | `lib/mock/` |
+| 2     | UI/UX 완성: 모든 화면을 **더미 데이터**로 구현 | (삭제됨)    |
 | 3     | DB 스키마·RLS·인증 권한·핵심 기능 API          | Supabase    |
 | 4     | 최적화·배포                                    | Supabase    |
 
 - 작업 전 `docs/ROADMAP.md`에서 현재 Task와 Phase를 확인한다. **앞 Phase를 끝내기 전에 다음 Phase 작업을 시작하지 않는다.**
-- **Phase 3 이전에는 DB 테이블·마이그레이션·RLS를 만들지 않는다.** 화면에 데이터가 필요하면 `lib/mock/`에 추가한다.
-- 화면 컴포넌트는 `lib/data/`(조회)와 `lib/actions/`(변경)만 호출한다. **페이지·컴포넌트에서 `lib/mock/`을 직접 import하지 않는다.**
-  - ✅ `const events = await getMyEvents();` (`lib/data/events.ts` 안에서 더미 데이터를 읽음)
-  - ❌ `import { mockEvents } from "@/lib/mock/events";` (페이지 파일에서)
-- Phase 3에서는 `lib/data/`·`lib/actions/` 함수의 **본문만** 교체하고 시그니처는 유지한다.
-- 더미 데이터는 모듈 최상위에서 `Date`·`crypto`를 호출하지 않는다(cacheComponents 프리렌더 오류). 필요하면 함수 안에서 지연 생성한다.
+- 현재 Phase 3(실데이터). 더미 데이터(`lib/mock/`)는 삭제되었고 다시 만들지 않는다.
+- 화면 컴포넌트는 `lib/data/`(조회)와 `lib/actions/`(변경)만 호출한다. **페이지·컴포넌트에서 Supabase를 직접 쿼리하지 않는다.** (예외: 브라우저 전용인 커버 업로드 `lib/storage/upload-event-cover.ts`, Realtime 구독 `components/events/participants-live.tsx`, 인증 폼)
+  - ✅ `const events = await getMyEvents();` (`lib/data/events.ts` 안에서 Supabase 조회)
+  - ❌ 페이지 파일에서 `supabase.from("events")...`
+- DB 행(snake_case) → 도메인 타입(camelCase) 변환은 `lib/data/mappers.ts`에서만 한다.
+- 모듈 최상위에서 `Date`·`crypto`를 호출하지 않는다(cacheComponents 프리렌더 오류). 현재 시각은 쿠키를 읽은 뒤(Supabase 클라이언트 생성 후) 함수 안에서 만든다.
 - Server Action은 `types/api.ts`의 `ActionResult<T>`를 반환한다. 입력은 `unknown`으로 받아 `lib/schemas/`(Zod)로 다시 검증한다.
 
 ## 3. 디렉토리 구조 규칙
@@ -47,9 +47,9 @@ app/
     └── (dashboard)/                  관리자 데스크톱 영역 (AdminShell + 사이드바)
         └── dashboard/ events/ users/ analytics/
 components/ ui/(shadcn) layout/(셸) navigation/(내비·사이드바) events/(이벤트 공통)
-lib/ supabase/ navigation.ts(내비 항목 상수) mock/ data/ actions/ schemas/ (Phase 2부터)
+lib/ supabase/ navigation.ts(내비 항목 상수) data/(조회·매퍼·관리자 가드) actions/ schemas/ storage/(커버 이미지)
 types/                                domain.ts api.ts state.ts components.ts index.ts
-supabase/migrations/                  Phase 3부터
+supabase/migrations/                  DB 스키마·RLS·RPC·Storage·Realtime SQL
 tasks/                                XXX-description.md 작업 파일
 ```
 
@@ -58,7 +58,7 @@ tasks/                                XXX-description.md 작업 파일
 - 내비 항목(하단 내비·관리자 사이드바)은 `lib/navigation.ts` 상수로만 정의하고 컴포넌트에 하드코딩하지 않는다.
 - 상태 판정(예정/진행 중/종료) 같은 계산 로직은 컴포넌트 안에 두지 않고 `lib/`의 순수 함수로 둔다.
 - 입력 검증 스키마는 `lib/schemas/`에 두고 클라이언트 폼과 Server Action이 같은 스키마를 쓴다.
-- 도메인 타입은 `types/`에만 정의한다. 필드명은 camelCase, DB snake_case 매핑은 Phase 3에서 `lib/data/` 안에서 처리한다.
+- 도메인 타입은 `types/`에만 정의한다. 필드명은 camelCase, DB snake_case 매핑은 `lib/data/mappers.ts`에서 처리한다.
 - ⚠️ `docs/guides/*.md`는 `src/`·Next.js 15 기준이다. **분류 규칙만 참고하고 경로·버전은 이 문서와 실제 코드를 따른다.**
 
 ## 4. 코드 표준
@@ -87,12 +87,16 @@ tasks/                                XXX-description.md 작업 파일
 - 클라이언트 컴포넌트는 `@/lib/supabase/client`의 `createClient()`를 쓴다.
 - 환경 변수는 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`만 쓴다. service role 키를 코드에 넣지 않는다.
 - 로그인 없이 접근해야 하는 경로를 추가하면 `lib/supabase/proxy.ts`의 `PUBLIC_PATH_PREFIXES`를 함께 수정한다(현재 공개: `/`, `/auth`, `/join`, `/admin/login`).
-- 관리자 영역(`/admin/*`)의 `role: admin` 확인은 ROADMAP Task 008(Phase 3)에서 구현한다. 그 전에는 로그인 여부만 확인한다.
+- 관리자 영역(`/admin/*`)은 `proxy.ts`가 `profiles.role = 'admin'`을 확인하고(아니면 `/admin/login?error=forbidden`), `lib/data/admin.ts`·`lib/actions/admin.ts`도 `requireAdmin()`/`getAdminViewer()`로 다시 확인한다. 관리자 지정은 DB에서 `profiles.role`을 바꾼다(앱 UI 없음).
+- Supabase **무료 플랜** 기능만 쓴다. Storage 이미지 변환, 유출 비밀번호 보호 등 유료 기능에 의존하지 않는다.
 - 가입 메타데이터의 이름 키는 **`name`**이다. `handle_new_user` 트리거가 `name → full_name → user_name` 순으로 `profiles.display_name`을, `avatar_url → picture` 순으로 `avatar_url`을 채운다. 키를 바꾸면 트리거도 함께 바꾼다.
 - OAuth 리디렉션은 `app/auth/callback/route.ts`를 거친다. 리디렉션 경로를 바꾸면 Supabase 대시보드 Redirect URLs 등록이 필요하다고 사용자에게 알린다.
 - Phase 3 이후 DB 변경 규칙:
   - 스키마 변경은 `supabase/migrations/`의 SQL과 Supabase MCP `apply_migration`으로 한다. `execute_sql`로 DDL을 실행하지 않는다.
-  - 모든 `public` 테이블은 RLS를 켜고 정책을 함께 만든다. 원칙: 이벤트 데이터는 주최자·참여자만 읽고, 쓰기는 주최자만. 예외는 참여 신청·취소(본인 행)와 초대 요약 조회.
+  - 모든 `public` 테이블은 RLS를 켜고 정책을 함께 만든다. 원칙: 이벤트 데이터는 주최자·참여자만 읽고, 쓰기는 주최자만, 관리자는 조회·삭제.
+  - 정책에서 다른 테이블을 확인할 때는 `private` 스키마의 security definer 헬퍼(`is_admin`, `is_event_member`, `is_event_host`, `shares_event_with`)를 쓴다(RLS 재귀 방지, API 비노출).
+  - 비참여자 초대 미리보기·참여, 관리자 집계·사용자 삭제는 `public`의 security definer RPC로 하고, 함수 안에서 로그인·관리자 여부를 먼저 확인한다. advisors의 해당 RPC 노출 경고는 의도된 것이다.
+  - 이벤트 상태는 컬럼으로 저장하지 않는다. 필터는 `lib/data/status-filter.ts`(한국 시간 날짜 범위)를 쓴다.
   - 스키마 변경 후 `lib/supabase/database.types.ts`를 다시 생성하고 `types/` 매핑을 갱신한다.
   - 변경 후 `get_advisors`로 보안 경고를 확인한다.
 
@@ -102,7 +106,7 @@ tasks/                                XXX-description.md 작업 파일
 | ------------------------ | ----------------------------------------------------------------------------------------------- |
 | 기능 추가·삭제·변경      | `docs/PRD.md`의 기능 명세 + 메뉴 구조 + 페이지별 상세 기능, `docs/ROADMAP.md`의 기능 ID 매핑 표 |
 | 페이지 추가              | `docs/PRD.md` 페이지별 상세 기능·메뉴 구조, 필요 시 `lib/supabase/proxy.ts` 접근 예외           |
-| 도메인 타입 변경         | `types/`, `lib/mock/`, `lib/schemas/`, Phase 3 이후 마이그레이션·`database.types.ts`            |
+| 도메인 타입 변경         | `types/`, `lib/data/mappers.ts`, `lib/schemas/`, 마이그레이션·`database.types.ts`               |
 | Task 완료                | `tasks/XXX-*.md` 체크박스·변경 요약, `docs/ROADMAP.md` ✅ 표시                                  |
 | 수익·타겟·핵심 가치 변경 | `docs/LEANCANVAS.md`                                                                            |
 | shadcn 컴포넌트 추가     | shadcn CLI 또는 shadcn MCP로 `components/ui/`에 추가. 직접 작성하지 않는다                      |
@@ -126,7 +130,7 @@ tasks/                                XXX-description.md 작업 파일
 
 ## 9. AI 판단 기준
 
-- 데이터가 필요하다 → 현재 Phase가 2인가? 예: `lib/mock/` + `lib/data/` / 아니오: Supabase 쿼리를 `lib/data/`에.
+- 데이터가 필요하다 → Supabase 쿼리를 `lib/data/`에, 변환은 `lib/data/mappers.ts`에. 권한이 필요한 새 조회는 RLS 정책이나 RPC부터 확인한다.
 - 컴포넌트 위치 → 한 페이지 전용: `_components/` / 여러 페이지: `components/events/` / 범용 UI: `components/ui/`(shadcn).
 - 클라이언트 vs 서버 → 기본은 서버 컴포넌트. 상태·이벤트 핸들러가 필요한 가장 작은 단위만 `"use client"`.
 - PRD에 없는 기능 요청 → 구현 전 사용자에게 PRD 반영 여부를 묻는다. `docs/PRD.md`의 '3. MVP 이후 기능'(F101~)은 임의로 구현하지 않는다.
@@ -134,8 +138,8 @@ tasks/                                XXX-description.md 작업 파일
 
 ## 10. 금지 사항
 
-- ❌ Phase 3 이전에 테이블·마이그레이션 생성
-- ❌ 페이지·컴포넌트에서 `lib/mock/` 직접 import
+- ❌ `execute_sql`로 DDL 실행 (마이그레이션 파일 + `apply_migration`만)
+- ❌ 더미 데이터(`lib/mock/`) 다시 만들기, 페이지·컴포넌트에서 Supabase 직접 쿼리
 - ❌ `middleware.ts` 생성 (이미 `proxy.ts` 사용)
 - ❌ `src/` 폴더 생성, `tailwind.config.*`·`postcss.config.*` 생성(Tailwind는 `next.config.ts`의 `@tailwindcss/turbopack` 로더로 처리)
 - ❌ `shrimp_data/`(WebGUI.md 포트 자동 변경), `.env.local` 커밋
