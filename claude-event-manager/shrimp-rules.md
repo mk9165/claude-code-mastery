@@ -6,7 +6,7 @@ AI 에이전트 전용 작업 규칙. 일반 개발 지식은 생략하고 이 �
 
 - **Gather**: 초대 링크 하나로 소규모(5~30명) 일회성 이벤트를 관리하는 플랫폼 MVP. 사용자는 주최자·참여자(모바일 퍼스트)와 관리자(데스크톱)다. 기능 정의는 `docs/PRD.md`(F001~F015, 13개 페이지), 작업 순서는 `docs/ROADMAP.md`가 **유일한 기준**이다.
 - 이 폴더(`claude-event-manager/`)는 학습 기록 모노레포의 하위 프로젝트다. git 루트는 상위 폴더(`claude-code-mastery/`)다.
-- 스택: **Next.js 16 App Router**, React 19, TypeScript 5, Supabase(`@supabase/ssr`), **Tailwind CSS v3**, shadcn/ui(new-york, neutral), lucide-react.
+- 스택: **Next.js 16 App Router**, React 19, TypeScript 5, Supabase(`@supabase/ssr`), **Tailwind CSS v4**(설정 파일 없음, `app/globals.css`의 `@theme inline`), shadcn/ui(new-york, 테마: tweakcn amethyst-haze에서 경계 대비만 조정), lucide-react.
 - 경로 별칭 `@/*`는 **프로젝트 루트**를 가리킨다(`src/` 없음).
 - 인증(이메일·Google OAuth, F010)은 이미 구현되어 있다(`app/auth/*`).
 
@@ -59,7 +59,7 @@ tasks/                                XXX-description.md 작업 파일
 - 상태 판정(예정/진행 중/종료) 같은 계산 로직은 컴포넌트 안에 두지 않고 `lib/`의 순수 함수로 둔다.
 - 입력 검증 스키마는 `lib/schemas/`에 두고 클라이언트 폼과 Server Action이 같은 스키마를 쓴다.
 - 도메인 타입은 `types/`에만 정의한다. 필드명은 camelCase, DB snake_case 매핑은 Phase 3에서 `lib/data/` 안에서 처리한다.
-- ⚠️ `docs/guides/*.md`는 `src/`·Next.js 15·Tailwind v4 기준이다. **분류 규칙만 참고하고 경로·버전은 이 문서와 실제 코드를 따른다.**
+- ⚠️ `docs/guides/*.md`는 `src/`·Next.js 15 기준이다. **분류 규칙만 참고하고 경로·버전은 이 문서와 실제 코드를 따른다.**
 
 ## 4. 코드 표준
 
@@ -111,10 +111,9 @@ tasks/                                XXX-description.md 작업 파일
 ### shadcn 컴포넌트 추가 시 주의
 
 - `npx shadcn@latest add <이름>` 실행 시 기존 파일 덮어쓰기 질문에는 **N**으로 답한다(`yes n | npx shadcn@latest add ...`).
-- 최신 레지스트리는 Tailwind v4 기준이라 추가 후 반드시 고친다:
+- 추가 후 반드시 고친다:
   - `import { cn } from "cn"` → `import { cn } from "@/lib/utils"` (npm `cn` 패키지가 설치되면 제거)
-  - `outline-hidden`→`outline-none`, `shadow-xs`→`shadow-sm`, `rounded-xs`→`rounded-sm`, `field-sizing-content` 삭제
-  - 인라인 스타일의 `var(--색상)`은 `hsl(var(--색상))`로 감싼다(CSS 변수가 HSL 값)
+  - 색상은 테마 토큰(`bg-primary`, `bg-sidebar` 등)만 쓰고 새 색상 토큰을 추가하지 않는다. 테마 값은 `app/globals.css`에서만 바꾼다. 인라인 스타일은 `var(--색상)` 그대로 쓴다(oklch 값)
 
 ## 8. 작업 흐름
 
@@ -138,7 +137,7 @@ tasks/                                XXX-description.md 작업 파일
 - ❌ Phase 3 이전에 테이블·마이그레이션 생성
 - ❌ 페이지·컴포넌트에서 `lib/mock/` 직접 import
 - ❌ `middleware.ts` 생성 (이미 `proxy.ts` 사용)
-- ❌ `src/` 폴더 생성, Tailwind v4 문법(`@theme`, `@import "tailwindcss"`) 사용
+- ❌ `src/` 폴더 생성, `tailwind.config.*`·`postcss.config.*` 생성(Tailwind는 `next.config.ts`의 `@tailwindcss/turbopack` 로더로 처리)
 - ❌ `shrimp_data/`(WebGUI.md 포트 자동 변경), `.env.local` 커밋
 - ❌ `--no-verify`로 Husky pre-commit 우회
 - ❌ 상위 모노레포의 다른 프로젝트 폴더 수정
